@@ -66,3 +66,13 @@ Open http://127.0.0.1:8000/admin/ to manage accounts, entries, and follows. An e
 | Comment | A text reply to a published entry. |
 
 Use `Entry.objects.visible_to(viewer)` to look up entries for readers and `Entry.objects.following_feed(viewer)` for the feed. Use the functions in `journal/services.py` to create likes and comments with visibility checks. Future API endpoints should read related likes and comments through a visible entry. The React demo currently uses browser storage. Signup, session login, and the API connection are the next phase.
+
+## Host the demo on Render
+
+The root render.yaml Blueprint defines a static React site, a Django web service, and a PostgreSQL database. React continues to use browser storage while the API is pending. The Django service exposes /healthz/ and /admin/.
+
+1. Push the branch containing render.yaml to GitHub.
+2. In the Render dashboard, choose **New > Blueprint**, connect the repository, and select that branch.
+3. Review the services and deploy. Once the backend is live, open /healthz/ on its URL and look for a 200 response with status ok.
+
+The Blueprint generates the Django secret and supplies the database URL. It applies migrations at startup so it can run on a free web service. The hosted database starts empty and has its own admin accounts. The free PostgreSQL instance expires after 30 days. Use a persistent database plan for a longer-lived deployment.
