@@ -40,3 +40,29 @@ npm.cmd run preview
 | `frontend/src/index.css` | Styles layouts, responsive navigation, buttons, and forms. |
 
 The demo stores entries in the browser. Visibility controls determine whether an entry appears in the local feed. Use sample content. Account registration, login, shared posts, and data sync belong to the backend phase.
+
+## Backend models
+
+The backend uses Django and a local SQLite database. In PowerShell, from the repository root:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py test
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+Open http://127.0.0.1:8000/admin/ to manage accounts, entries, and follows. An entry with an empty publication date is a draft. A future date keeps the entry hidden until that date.
+
+| Model | Purpose |
+| --- | --- |
+| Account | Django user credentials, unique username and email, display name, and bio. |
+| Entry | A text journal entry with private, followers-only, or public visibility. |
+| Follow | A one-way relationship between two accounts. |
+| Like | A single reaction per account and entry. |
+| Comment | A text reply to a published entry. |
+
+Use `Entry.objects.visible_to(viewer)` to look up entries for readers and `Entry.objects.following_feed(viewer)` for the feed. Use the functions in `journal/services.py` to create likes and comments with visibility checks. Future API endpoints should read related likes and comments through a visible entry. The React demo currently uses browser storage. Signup, session login, and the API connection are the next phase.
