@@ -1,22 +1,22 @@
-function Discover() {
+import { writers } from "../sampleData";
+
+export default function Discover({ following, onToggle }) {
   return (
     <>
-      <p className="eyebrow">DISCOVER</p>
-      <h1>People worth reading</h1>
-
-      <article>
-        <strong>@noah</strong>
-        <p>Short stories & observations</p>
-        <button>Follow</button>
-      </article>
-
-      <article>
-        <strong>@sana</strong>
-        <p>Poetry, letters & little things</p>
-        <button>Follow</button>
-      </article>
+      <h1>Discover writers</h1>
+      {writers.map(({ handle, bio }) => {
+        const isFollowing = following.includes(handle);
+        return (
+          <article key={handle}>
+            <h2>@{handle}</h2>
+            <p>{bio}</p>
+            <button type="button" aria-pressed={isFollowing} aria-label={"Follow @" + handle}
+              onClick={() => onToggle(handle)}>
+              {isFollowing ? "Following" : "Follow"}
+            </button>
+          </article>
+        );
+      })}
     </>
   );
 }
-
-export default Discover;
