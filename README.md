@@ -40,3 +40,39 @@ npm.cmd run preview
 | `frontend/src/index.css` | Styles layouts, responsive navigation, buttons, and forms. |
 
 The demo stores entries in the browser. Visibility controls determine whether an entry appears in the local feed. Use sample content. Account registration, login, shared posts, and data sync belong to the backend phase.
+
+## Backend models
+
+The backend uses Django and a local SQLite database. In PowerShell, from the repository root:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py test
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+Open http://127.0.0.1:8000/admin/ to manage accounts, entries, and follows. An entry with an empty publication date is a draft. A future date keeps the entry hidden until that date.
+
+| Model | Purpose |
+| --- | --- |
+| Account | Django user credentials, unique username and email, display name, and bio. |
+| Entry | A text journal entry with private, followers-only, or public visibility. |
+| Follow | A one-way relationship between two accounts. |
+| Like | A single reaction per account and entry. |
+| Comment | A text reply to a published entry. |
+
+Use `Entry.objects.visible_to(viewer)` to look up entries for readers and `Entry.objects.following_feed(viewer)` for the feed. Use the functions in `journal/services.py` to create likes and comments with visibility checks. Future API endpoints should read related likes and comments through a visible entry. The React demo currently uses browser storage. Signup, session login, and the API connection are the next phase.
+
+## Host the demo on Render
+
+The root render.yaml Blueprint defines a static React site, a Django web service, and a PostgreSQL database. React continues to use browser storage while the API is pending. The Django service exposes /healthz/ and /admin/.
+
+1. Push the branch containing render.yaml to GitHub.
+2. In the Render dashboard, choose **New > Blueprint**, connect the repository, and select that branch.
+3. Review the services and deploy. Once the backend is live, open /healthz/ on its URL and look for a 200 response with status ok.
+
+The Blueprint generates the Django secret and supplies the database URL. It applies migrations at startup so it can run on a free web service. The hosted database starts empty and has its own admin accounts. The free PostgreSQL instance expires after 30 days. Use a persistent database plan for a longer-lived deployment.
