@@ -1,30 +1,25 @@
-function Home() {
+import { Link } from "react-router-dom";
+import { sampleEntries } from "../sampleData";
+
+export default function Home({ entries, following, profile }) {
+  const feed = [
+    ...entries.filter((entry) => entry.visibility === "public").map((entry) => ({ ...entry, author: profile.name })),
+    ...sampleEntries.filter((entry) => following.includes(entry.author))
+      .map((entry) => ({ ...entry, author: "@" + entry.author })),
+  ];
+
   return (
     <>
-      <p className="eyebrow">FOLLOWING</p>
-      <h1>A feed of words</h1>
-
-      <article>
-        <strong>@maya</strong>
-        <small>October 3</small>
-        <h2>A quieter kind of evening</h2>
-        <p>
-          I used to think an empty evening meant I had wasted the day.
-          Now I am beginning to think the opposite.
-        </p>
-      </article>
-
-      <article>
-        <strong>@arjun</strong>
-        <small>October 2</small>
-        <h2>Things I want to remember</h2>
-        <p>
-          The smell of rain on the road. A conversation that lasted longer
-          than expected.
-        </p>
-      </article>
+      <h1>Your reading feed</h1>
+      <p>Writing from people you follow and entries you publish in this demo.</p>
+      {feed.length === 0 && <p><Link to="/discover">Find writers to follow</Link> to fill your feed.</p>}
+      {feed.map((entry) => (
+        <article key={entry.id}>
+          <small>{entry.author}</small>
+          <h2>{entry.title}</h2>
+          <p className="entry-body">{entry.body}</p>
+        </article>
+      ))}
     </>
   );
 }
-
-export default Home;
